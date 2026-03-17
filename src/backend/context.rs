@@ -145,11 +145,14 @@ impl PulseContext {
                 }
             }
 
-            let _ = context.get_sink_info_by_name(
+            if let Err(e) = context.get_sink_info_by_name(
                 try_cstr_from(info.default_sink_name),
                 sink_info_cb,
                 u,
-            );
+            ) {
+                cubeb_log!("Error: get_sink_info_by_name failed: {}", e);
+                ctx.mainloop.signal();
+            }
         } else {
             // If info is None, then an error occured.
             let ctx = unsafe { &mut *(u as *mut PulseContext) };
