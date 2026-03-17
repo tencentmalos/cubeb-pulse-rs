@@ -688,7 +688,12 @@ impl PulseContext {
         if let Some(ctx) = self.context.take() {
             self.mainloop.lock();
             if let Ok(o) = ctx.drain(drain_complete, context_ptr) {
-                self.operation_wait(None, &o);
+                while o.get_state() == PA_OPERATION_RUNNING {
+                    if !ctx.get_state().is_good() {
+                        break;
+                    }
+                    self.mainloop.wait();
+                }
             }
             ctx.clear_state_callback();
             ctx.disconnect();
